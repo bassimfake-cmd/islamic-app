@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>من سيربح المليون - التربية الإسلامية | الثالث الثانوي</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold-dark: #B8860B;
+    --gold-light: #FFF0A0;
+    --bg-deep: #0a0a1a;
+    --bg-mid: #111130;
+    --blue-glow: #1a1a4e;
+    --correct: #00e676;
+    --wrong: #ff1744;
+    --selected: #FFD700;
+    --text: #fff;
+    --option-bg: rgba(255,255,255,0.05);
+    --option-border: rgba(255,215,0,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(26,26,100,0.5) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(20,20,80,0.4) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* SCREENS */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 20px;
+    transition: opacity 0.5s;
+  }
+
+  .screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ─── WELCOME SCREEN ─── */
+  #welcome-screen {
+    background: radial-gradient(ellipse at center, #1a1a4e 0%, #0a0a1a 70%);
+    text-align: center;
+    gap: 24px;
+  }
+
+  .logo-ring {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    box-shadow: 0 0 40px rgba(255,215,0,0.5), inset 0 0 40px rgba(255,215,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72px;
+    animation: pulse-ring 2s ease-in-out infinite;
+    margin-bottom: 10px;
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 40px rgba(255,215,0,0.5), inset 0 0 40px rgba(255,215,0,0.1); }
+    50% { box-shadow: 0 0 80px rgba(255,215,0,0.9), inset 0 0 60px rgba(255,215,0,0.2); }
+  }
+
+  .game-title {
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFD700, #FFF0A0, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+  }
+
+  .game-subtitle {
+    font-size: clamp(14px, 3vw, 20px);
+    color: rgba(255,215,0,0.7);
+    font-weight: 300;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .input-group label {
+    font-size: 16px;
+    color: var(--gold-light);
+    font-weight: 600;
+  }
+
+  .name-input {
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 2px solid var(--gold-dark);
+    background: rgba(255,215,0,0.05);
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: 18px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    direction: rtl;
+  }
+
+  .name-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(255,215,0,0.3);
+  }
+
+  .name-input::placeholder { color: rgba(255,215,0,0.3); }
+
+  .start-btn {
+    padding: 16px 48px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, #B8860B, #FFD700, #B8860B);
+    color: #000;
+    font-family: 'Cairo', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 30px rgba(255,215,0,0.4);
+    letter-spacing: 1px;
+  }
+
+  .start-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 40px rgba(255,215,0,0.6);
+  }
+
+  .start-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Loading */
+  .loading-bar-wrap {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    height: 8px;
+    overflow: hidden;
+  }
+
+  .loading-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    border-radius: 20px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .loading-text {
+    color: var(--gold-light);
+    font-size: 14px;
+    animation: blink 1s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ─── GAME SCREEN ─── */
+  #game-screen {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  .game-header {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,215,0,0.2);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .player-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .question-counter {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold-light);
+  }
+
+  .score-display {
+    font-size: 16px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .game-body {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Prize ladder mini */
+  .prize-mini {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(255,215,0,0.7);
+    letter-spacing: 1px;
+  }
+
+  /* Question box */
+  .question-box {
+    background: linear-gradient(135deg, rgba(26,26,78,0.9), rgba(10,10,30,0.95));
+    border: 2px solid var(--gold-dark);
+    border-radius: 20px;
+    padding: 28px 28px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255,215,0,0.1);
+    position: relative;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .question-box::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--gold-dark), transparent, var(--gold-dark));
+    z-index: -1;
+  }
+
+  .question-text {
+    font-family: 'Amiri', serif;
+    font-size: clamp(18px, 3.5vw, 26px);
+    line-height: 1.7;
+    color: #fff;
+  }
+
+  /* Options grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 500px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option-btn {
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 2px solid var(--option-border);
+    background: var(--option-bg);
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(14px, 2.5vw, 17px);
+    cursor: pointer;
+    text-align: right;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    backdrop-filter: blur(4px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.1);
+    transform: translateX(-3px);
+    box-shadow: 0 0 20px rgba(255,215,0,0.2);
+  }
+
+  .option-btn.selected {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.15);
+    box-shadow: 0 0 25px rgba(255,215,0,0.3);
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(0,230,118,0.15);
+    box-shadow: 0 0 30px rgba(0,230,118,0.4);
+    animation: correct-flash 0.5s ease;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(255,23,68,0.15);
+    box-shadow: 0 0 30px rgba(255,23,68,0.3);
+    animation: shake 0.5s ease;
+  }
+
+  @keyframes correct-flash {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .option-letter {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #000;
+    font-weight: 900;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Lifelines */
+  .lifelines-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .lifeline-btn {
+    padding: 10px 22px;
+    border-radius: 50px;
+    border: 2px solid var(--gold-dark);
+    background: rgba(255,215,0,0.05);
+    color: var(--gold);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lifeline-btn:hover:not(:disabled) {
+    background: rgba(255,215,0,0.15);
+    box-shadow: 0 0 20px rgba(255,215,0,0.3);
+  }
+
+  .lifeline-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  /* Timer */
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .timer-bar {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    border-radius: 10px;
+    transition: width 1s linear, background 0.5s;
+  }
+
+  .timer-fill.urgent {
+    background: linear-gradient(90deg, #ff4400, #ff1744);
+  }
+
+  .timer-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+    min-width: 32px;
+    text-align: center;
+  }
+
+  /* Feedback overlay */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feedback-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .feedback-card {
+    background: rgba(0,0,0,0.92);
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    padding: 40px 60px;
+    text-align: center;
+    box-shadow: 0 0 80px rgba(255,215,0,0.5);
+    animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes pop-in {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .feedback-icon { font-size: 72px; margin-bottom: 12px; }
+  .feedback-title { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
+  .feedback-subtitle { font-size: 16px; color: rgba(255,255,255,0.7); }
+  .feedback-next {
+    margin-top: 24px;
+    padding: 12px 36px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, #B8860B, #FFD700);
+    color: #000;
+    font-family: 'Cairo', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    pointer-events: all;
+  }
+
+  /* ─── RESULT SCREEN ─── */
+  #result-screen {
+    background: radial-gradient(ellipse at center, #1a1a4e 0%, #0a0a1a 70%);
+    text-align: center;
+    gap: 20px;
+  }
+
+  .result-trophy { font-size: 100px; animation: trophy-bounce 1s ease infinite; }
+  @keyframes trophy-bounce {
+    0%,100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+  }
+
+  .result-title {
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFD700, #FFF0A0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .result-name { font-size: 22px; color: var(--gold-light); font-weight: 700; }
+
+  .score-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 6px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 60px rgba(255,215,0,0.5);
+    background: rgba(255,215,0,0.05);
+  }
+
+  .score-big {
+    font-size: 52px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .score-label { font-size: 14px; color: rgba(255,255,255,0.6); }
+
+  .prize-won {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+  }
+
+  .grade-badge {
+    padding: 10px 30px;
+    border-radius: 50px;
+    font-size: 20px;
+    font-weight: 900;
+    border: 2px solid;
+  }
+
+  .grade-excellent { border-color: var(--correct); color: var(--correct); background: rgba(0,230,118,0.1); }
+  .grade-good { border-color: #FFD700; color: #FFD700; background: rgba(255,215,0,0.1); }
+  .grade-pass { border-color: #ff9800; color: #ff9800; background: rgba(255,152,0,0.1); }
+  .grade-fail { border-color: var(--wrong); color: var(--wrong); background: rgba(255,23,68,0.1); }
+
+  .result-btns {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .result-btns button {
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-primary {
+    border: none;
+    background: linear-gradient(135deg, #B8860B, #FFD700);
+    color: #000;
+    box-shadow: 0 4px 20px rgba(255,215,0,0.3);
+  }
+
+  .btn-secondary {
+    border: 2px solid var(--gold-dark);
+    background: transparent;
+    color: var(--gold);
+  }
+
+  .result-btns button:hover { transform: scale(1.05); box-shadow: 0 6px 30px rgba(255,215,0,0.4); }
+
+  /* Prize Ladder Sidebar */
+  .prize-ladder {
+    position: fixed;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+    z-index: 15;
+  }
+
+  @media (max-width: 900px) { .prize-ladder { display: none; } }
+
+  .ladder-item {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,215,0,0.2);
+    background: rgba(0,0,0,0.5);
+    color: rgba(255,215,0,0.5);
+    text-align: center;
+    transition: all 0.3s;
+    min-width: 110px;
+  }
+
+  .ladder-item.current {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.15);
+    color: var(--gold);
+    font-weight: 900;
+    box-shadow: 0 0 15px rgba(255,215,0,0.4);
+    font-size: 13px;
+  }
+
+  .ladder-item.passed {
+    border-color: rgba(0,230,118,0.4);
+    color: rgba(0,230,118,0.7);
+    background: rgba(0,230,118,0.05);
+  }
+
+  .ladder-item.milestone {
+    border-color: rgba(255,215,0,0.6);
+    color: rgba(255,215,0,0.9);
+    background: rgba(255,165,0,0.1);
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confetti-fall 3s ease-in forwards;
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars canvas -->
+<canvas id="stars"></canvas>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome-screen" class="screen">
+  <div class="logo-ring">🕌</div>
+  <div>
+    <div class="game-title">من سيربح المليون؟</div>
+    <div class="game-subtitle">التربية الإسلامية — الصف الثالث الثانوي</div>
+  </div>
+  <div class="input-group">
+    <label>اكتب اسمك أولاً</label>
+    <input type="text" class="name-input" id="player-name" placeholder="الاسم بالكامل" maxlength="40" />
+  </div>
+
+  <div id="loading-section" style="display:none; flex-direction:column; align-items:center; gap:12px; width:100%; max-width:400px;">
+    <div class="loading-text" id="loading-msg">⏳ جاري تحضير الأسئلة...</div>
+    <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+  </div>
+
+  <button class="start-btn" id="start-btn" onclick="startGame()" disabled>ابدأ اللعبة 🎯</button>
+  <div style="color:rgba(255,215,0,0.4); font-size:13px;">100 سؤال | 4 خيارات | 3 مساعدات</div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" class="screen hidden">
+  <!-- Prize Ladder Sidebar -->
+  <div class="prize-ladder" id="prize-ladder"></div>
+
+  <div class="game-header">
+    <div class="player-name" id="header-name">👤 اللاعب</div>
+    <div class="question-counter" id="q-counter">السؤال 1 / 100</div>
+    <div class="score-display" id="score-display">✅ 0</div>
+  </div>
+
+  <div class="game-body">
+    <div class="prize-mini" id="prize-mini">💰 0 جنيه</div>
+
+    <!-- Timer -->
+    <div class="timer-wrap">
+      <span class="timer-num" id="timer-num">30</span>
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+    </div>
+
+    <!-- Lifelines -->
+    <div class="lifelines-row">
+      <button class="lifeline-btn" id="ll-50" onclick="use5050()">50:50 ✂️</button>
+      <button class="lifeline-btn" id="ll-audience" onclick="useAudience()">🧑‍🤝‍🧑 جمهور</button>
+      <button class="lifeline-btn" id="ll-skip" onclick="useSkip()">⏭️ تخطي</button>
+    </div>
+
+    <!-- Question -->
+    <div class="question-box">
+      <div class="question-text" id="question-text">جاري التحميل...</div>
+    </div>
+
+    <!-- Options -->
+    <div class="options-grid" id="options-grid">
+      <button class="option-btn" id="opt-0" onclick="selectAnswer(0)">
+        <span class="option-letter">أ</span><span id="opt-text-0"></span>
+      </button>
+      <button class="option-btn" id="opt-1" onclick="selectAnswer(1)">
+        <span class="option-letter">ب</span><span id="opt-text-1"></span>
+      </button>
+      <button class="option-btn" id="opt-2" onclick="selectAnswer(2)">
+        <span class="option-letter">ج</span><span id="opt-text-2"></span>
+      </button>
+      <button class="option-btn" id="opt-3" onclick="selectAnswer(3)">
+        <span class="option-letter">د</span><span id="opt-text-3"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" class="screen hidden">
+  <div class="result-trophy" id="result-trophy">🏆</div>
+  <div class="result-title" id="result-title">انتهت اللعبة!</div>
+  <div class="result-name" id="result-name"></div>
+  <div class="score-circle">
+    <div class="score-big" id="result-score">0</div>
+    <div class="score-label">من 100</div>
+  </div>
+  <div class="prize-won" id="result-prize">💰 0 جنيه</div>
+  <div class="grade-badge" id="result-grade">ممتاز</div>
+  <div class="result-btns">
+    <button class="btn-primary" onclick="restartGame()">🔄 العب مرة أخرى</button>
+    <button class="btn-secondary" onclick="shareResult()">📋 انسخ النتيجة</button>
+  </div>
+</div>
+
+<!-- Feedback Overlay -->
+<div class="feedback-overlay" id="feedback-overlay">
+  <div class="feedback-card">
+    <div class="feedback-icon" id="fb-icon">✅</div>
+    <div class="feedback-title" id="fb-title">إجابة صحيحة!</div>
+    <div class="feedback-subtitle" id="fb-sub"></div>
+    <button class="feedback-next" id="fb-next" onclick="nextQuestion()">التالي ➜</button>
+  </div>
+</div>
+
+<script>
+// ─── STARS ───
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; drawStars(); }
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < 200; i++) {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height;
+    const r = Math.random() * 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.8 + 0.2})`;
+    ctx.fill();
+  }
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// ─── PRIZE LADDER ───
+const PRIZES = [100,200,300,500,1000,2000,4000,8000,16000,32000,
+                64000,125000,250000,500000,1000000];
+const MILESTONES = [4, 9, 14]; // Q5, Q10, Q15 (0-indexed)
+
+// ─── QUESTIONS STATE ───
+let allQuestions = [];
+let currentQ = 0;
+let correctCount = 0;
+let playerName = '';
+let answered = false;
+let timerInterval = null;
+let timeLeft = 30;
+let usedLifelines = { '50': false, audience: false, skip: false };
+let currentPrize = 0;
+
+// ─── ENABLE START BUTTON ───
+document.getElementById('player-name').addEventListener('input', function() {
+  document.getElementById('start-btn').disabled = this.value.trim().length < 2;
+});
+
+document.getElementById('player-name').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim().length >= 2) startGame();
+});
+
+// ─── GENERATE QUESTIONS VIA API ───
+const BOOK_TOPICS = [
+  "من وصايا لقمان الحكيم وسورة لقمان (التلاوة والحفظ والتفسير): الآيات 12-19 وأهم الوصايا وتفسيرها",
+  "الدعوة إلى الله: أساليبها وأركانها وصفات الداعية وأهمية الدعوة",
+  "دروس من غزوات الرسول صلى الله عليه وسلم: غزوة بدر وأحد والخندق والدروس المستفادة",
+  "من السنن الكونية: مفهومها وأنواعها وأمثلتها من القرآن الكريم",
+  "فضل الصلاة: أهميتها وفضلها وآثارها في حياة المسلم",
+  "الملائكة وجوهر الإيمان: صفات الملائكة ووظائفهم وأثر الإيمان بهم",
+  "جزاء الابتلاء: مفهوم الابتلاء وحكمته وكيفية التعامل معه",
+  "الإسلام وقبول الآخر: مفهوم التسامح في الإسلام وصوره وضوابطه",
+  "الإمام البخاري: سيرته وجهوده في علم الحديث وأشهر مصنفاته",
+  "الإسلام وعالم الغيب: الإيمان بالغيب وعلاقته بالعقل والنقل",
+  "أساليب الرسول صلى الله عليه وسلم في الدعوة: الحكمة والموعظة والجدال بالتي هي أحسن",
+  "الإسلام وتحرير العقل: موقف الإسلام من العقل والتفكير والبحث العلمي",
+  "الإسلام وفقه التكافل: مفهوم التكافل وأنواعه وأهميته الاجتماعية",
+  "التكافل في الميراث: أحكام الميراث وحكمته وتوزيع التركات",
+  "سماحة الإسلام في احتساب الزكاة: أنواع الزكاة ومقاديرها وشروطها",
+  "سورة النور: تلاوة وأحكام وحفظ وتفسير الآيات المقررة",
+  "من قصص الأنبياء في تحقيق العفة: نماذج من قصة يوسف عليه السلام",
+  "صيانة الأعراض في الإسلام: أحكام القذف والإفك والحد والعقوبات"
+];
+
+async function generateQuestionsBatch(topics, batchNum, totalBatches) {
+  const prompt = `أنت أستاذ متخصص في مادة التربية الإسلامية للصف الثالث الثانوي في مصر.
+
+اكتب بالضبط 10 أسئلة اختيار من متعدد عالية الجودة من المنهج التالي:
+${topics.join('\n')}
+
+**القواعد الصارمة:**
+- كل سؤال له 4 خيارات (أ، ب، ج، د)
+- خيار واحد فقط صحيح
+- الأسئلة متنوعة: فهم، تحليل، تطبيق، حفظ نصوص
+- لا تكرر أسئلة مشابهة
+- الأسئلة باللغة العربية الفصحى
+
+أعد **فقط** JSON بهذا الشكل بدون أي نص إضافي:
+[
+  {
+    "q": "نص السؤال",
+    "o": ["الخيار أ", "الخيار ب", "الخيار ج", "الخيار د"],
+    "a": 0
+  }
+]
+حيث "a" هو رقم الإجابة الصحيحة (0=أ، 1=ب، 2=ج، 3=د)`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+
+  const data = await response.json();
+  const text = data.content.map(i => i.text || '').join('');
+  const clean = text.replace(/```json|```/g, '').trim();
+  const match = clean.match(/\[[\s\S]*\]/);
+  if (!match) throw new Error('Invalid JSON');
+  return JSON.parse(match[0]);
+}
+
+async function startGame() {
+  playerName = document.getElementById('player-name').value.trim();
+  if (!playerName) return;
+
+  document.getElementById('start-btn').disabled = true;
+  document.getElementById('loading-section').style.display = 'flex';
+
+  const bar = document.getElementById('loading-bar');
+  const msg = document.getElementById('loading-msg');
+
+  allQuestions = [];
+  const batchSize = 2; // 2 topics per batch = ~10 questions each
+  const batches = [];
+  for (let i = 0; i < BOOK_TOPICS.length; i += batchSize) {
+    batches.push(BOOK_TOPICS.slice(i, i + batchSize));
+  }
+
+  const msgs = [
+    '📖 تحليل محتوى الكتاب...',
+    '✍️ صياغة أسئلة الوحدة الأولى...',
+    '🕌 أسئلة حول وصايا لقمان الحكيم...',
+    '🌙 أسئلة عن الدعوة والغزوات...',
+    '⚡ أسئلة السنن الكونية والصلاة...',
+    '👼 أسئلة عن الملائكة والابتلاء...',
+    '🤝 أسئلة التسامح والبخاري...',
+    '🧠 أسئلة العقل والدعوة...',
+    '💰 أسئلة التكافل والميراث...',
+    '📿 أسئلة الزكاة وسورة النور...',
+    '🔄 مراجعة وترتيب الأسئلة النهائية...'
+  ];
+
+  for (let i = 0; i < batches.length; i++) {
+    msg.textContent = msgs[Math.min(i, msgs.length - 1)];
+    bar.style.width = `${Math.round(((i) / batches.length) * 90)}%`;
+    try {
+      const qs = await generateQuestionsBatch(batches[i], i + 1, batches.length);
+      allQuestions.push(...qs);
+    } catch (e) {
+      console.error('Batch error', e);
+    }
+    await new Promise(r => setTimeout(r, 200));
+  }
+
+  // Shuffle
+  allQuestions = allQuestions.sort(() => Math.random() - 0.5).slice(0, 100);
+
+  // If less than 100, duplicate some
+  while (allQuestions.length < 100) {
+    const extra = allQuestions[Math.floor(Math.random() * allQuestions.length)];
+    allQuestions.push({...extra});
+  }
+
+  bar.style.width = '100%';
+  msg.textContent = `✅ تم تحضير ${allQuestions.length} سؤال! جاهز للانطلاق!`;
+  await new Promise(r => setTimeout(r, 800));
+
+  initGame();
+}
+
+function initGame() {
+  currentQ = 0;
+  correctCount = 0;
+  currentPrize = 0;
+  usedLifelines = { '50': false, audience: false, skip: false };
+
+  document.getElementById('welcome-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+  document.getElementById('header-name').textContent = `👤 ${playerName}`;
+
+  buildPrizeLadder();
+  loadQuestion();
+}
+
+function buildPrizeLadder() {
+  const ladder = document.getElementById('prize-ladder');
+  ladder.innerHTML = '';
+  const levels = [
+    '1,000','2,000','4,000','8,000','16,000',
+    '32,000','64,000','125,000','250,000','500,000',
+    'مليون!'
+  ];
+  const milestoneIdx = [4, 9, 10];
+  for (let i = levels.length - 1; i >= 0; i--) {
+    const el = document.createElement('div');
+    el.className = 'ladder-item' + (milestoneIdx.includes(i) ? ' milestone' : '');
+    el.id = `ladder-${i}`;
+    el.textContent = `💰 ${levels[i]}`;
+    ladder.appendChild(el);
+  }
+}
+
+function updateLadder() {
+  const level = Math.floor(currentQ / 10);
+  for (let i = 0; i <= 10; i++) {
+    const el = document.getElementById(`ladder-${i}`);
+    if (!el) continue;
+    el.classList.remove('current', 'passed');
+    if (i < level) el.classList.add('passed');
+    else if (i === level) el.classList.add('current');
+  }
+}
+
+function loadQuestion() {
+  if (currentQ >= allQuestions.length) { endGame(); return; }
+  answered = false;
+  const q = allQuestions[currentQ];
+
+  // Update UI
+  document.getElementById('q-counter').textContent = `السؤال ${currentQ + 1} / 100`;
+  document.getElementById('score-display').textContent = `✅ ${correctCount}`;
+  document.getElementById('prize-mini').textContent = `💰 ${currentPrize.toLocaleString('ar-EG')} جنيه`;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('header-name').textContent = `👤 ${playerName}`;
+
+  const letters = ['أ', 'ب', 'ج', 'د'];
+  for (let i = 0; i < 4; i++) {
+    const btn = document.getElementById(`opt-${i}`);
+    btn.className = 'option-btn';
+    btn.disabled = false;
+    btn.style.display = '';
+    document.getElementById(`opt-text-${i}`).textContent = q.o[i] || '';
+    btn.querySelector('.option-letter').textContent = letters[i];
+  }
+
+  document.getElementById('ll-50').disabled = usedLifelines['50'];
+  document.getElementById('ll-audience').disabled = usedLifelines.audience;
+  document.getElementById('ll-skip').disabled = usedLifelines.skip;
+
+  updateLadder();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 30;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) timeOut();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  document.getElementById('timer-num').textContent = timeLeft;
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = `${(timeLeft / 30) * 100}%`;
+  fill.className = 'timer-fill' + (timeLeft <= 8 ? ' urgent' : '');
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const q = allQuestions[currentQ];
+  const correct = q.a;
+  const btn = document.getElementById(`opt-${idx}`);
+
+  // Disable all
+  for (let i = 0; i < 4; i++) document.getElementById(`opt-${i}`).disabled = true;
+
+  btn.classList.add('selected');
+
+  setTimeout(() => {
+    btn.classList.remove('selected');
+    if (idx === correct) {
+      btn.classList.add('correct');
+      correctCount++;
+      currentPrize = getPrize(currentQ);
+      showFeedback(true, q.o[correct]);
+    } else {
+      btn.classList.add('wrong');
+      document.getElementById(`opt-${correct}`).classList.add('correct');
+      showFeedback(false, q.o[correct]);
+    }
+  }, 600);
+}
+
+function timeOut() {
+  answered = true;
+  const q = allQuestions[currentQ];
+  for (let i = 0; i < 4; i++) document.getElementById(`opt-${i}`).disabled = true;
+  document.getElementById(`opt-${q.a}`).classList.add('correct');
+  showFeedback(false, q.o[q.a], true);
+}
+
+function getPrize(qIdx) {
+  const level = Math.floor((qIdx + 1) / 10);
+  const prizes = [0, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 500000, 1000000];
+  return prizes[Math.min(level, prizes.length - 1)];
+}
+
+function showFeedback(correct, correctAnswer, timeout = false) {
+  const overlay = document.getElementById('feedback-overlay');
+  document.getElementById('fb-icon').textContent = correct ? '🎉' : (timeout ? '⏰' : '❌');
+  document.getElementById('fb-title').textContent = correct ? 'إجابة صحيحة! 🌟' : (timeout ? 'انتهى الوقت!' : 'إجابة خاطئة!');
+  document.getElementById('fb-sub').textContent = correct
+    ? `${currentQ + 1} من 100 — أداء رائع!`
+    : `الإجابة الصحيحة: ${correctAnswer}`;
+
+  const nextBtn = document.getElementById('fb-next');
+  nextBtn.textContent = (currentQ + 1 >= allQuestions.length) ? 'عرض النتيجة 🏆' : 'التالي ➜';
+  overlay.classList.add('show');
+}
+
+function nextQuestion() {
+  document.getElementById('feedback-overlay').classList.remove('show');
+  currentQ++;
+  if (currentQ >= 100) { endGame(); return; }
+  setTimeout(loadQuestion, 300);
+}
+
+// ─── LIFELINES ───
+function use5050() {
+  if (usedLifelines['50'] || answered) return;
+  usedLifelines['50'] = true;
+  document.getElementById('ll-50').disabled = true;
+
+  const q = allQuestions[currentQ];
+  const correct = q.a;
+  const wrong = [0, 1, 2, 3].filter(i => i !== correct);
+  const hide = wrong.sort(() => Math.random() - 0.5).slice(0, 2);
+  hide.forEach(i => { document.getElementById(`opt-${i}`).style.display = 'none'; });
+}
+
+function useAudience() {
+  if (usedLifelines.audience || answered) return;
+  usedLifelines.audience = true;
+  document.getElementById('ll-audience').disabled = true;
+
+  const q = allQuestions[currentQ];
+  const correct = q.a;
+  // Generate fake but biased percentages
+  let pcts = [0, 0, 0, 0];
+  pcts[correct] = Math.floor(Math.random() * 25) + 55; // 55-80%
+  let remaining = 100 - pcts[correct];
+  for (let i = 0; i < 4; i++) {
+    if (i !== correct) {
+      pcts[i] = Math.floor(Math.random() * (remaining - 2)) + 1;
+      remaining -= pcts[i];
+    }
+  }
+  // Fix remaining
+  for (let i = 0; i < 4; i++) {
+    if (i !== correct && remaining > 0) { pcts[i] += remaining; remaining = 0; break; }
+  }
+
+  const letters = ['أ', 'ب', 'ج', 'د'];
+  let html = '<div style="background:rgba(0,0,0,0.95);border:2px solid gold;border-radius:16px;padding:20px;text-align:center;z-index:300;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);min-width:300px;">';
+  html += '<div style="font-size:20px;font-weight:900;color:gold;margin-bottom:16px;">🧑‍🤝‍🧑 رأي الجمهور</div>';
+  pcts.forEach((p, i) => {
+    html += `<div style="margin:8px 0;display:flex;align-items:center;gap:10px;">
+      <span style="color:gold;font-weight:700;min-width:20px;">${letters[i]}</span>
+      <div style="flex:1;background:rgba(255,255,255,0.1);border-radius:10px;height:24px;overflow:hidden;">
+        <div style="width:${p}%;height:100%;background:linear-gradient(90deg,#B8860B,#FFD700);border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:13px;font-weight:700;color:#000;">${p}%</div>
+      </div>
+    </div>`;
+  });
+  html += '<button onclick="this.parentElement.remove()" style="margin-top:16px;padding:10px 30px;border-radius:50px;border:none;background:linear-gradient(135deg,#B8860B,#FFD700);color:#000;font-family:Cairo,sans-serif;font-size:16px;font-weight:900;cursor:pointer;">شكراً! ✓</button></div>';
+
+  const popup = document.createElement('div');
+  popup.innerHTML = html;
+  document.body.appendChild(popup.firstChild);
+}
+
+function useSkip() {
+  if (usedLifelines.skip || answered) return;
+  usedLifelines.skip = true;
+  document.getElementById('ll-skip').disabled = true;
+  clearInterval(timerInterval);
+  document.getElementById('feedback-overlay').classList.remove('show');
+  currentQ++;
+  if (currentQ >= 100) { endGame(); return; }
+  setTimeout(loadQuestion, 200);
+}
+
+// ─── END GAME ───
+function endGame() {
+  clearInterval(timerInterval);
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.remove('hidden');
+
+  const pct = Math.round((correctCount / 100) * 100);
+  document.getElementById('result-score').textContent = correctCount;
+  document.getElementById('result-name').textContent = `👤 ${playerName}`;
+  document.getElementById('result-prize').textContent = `💰 ${currentPrize.toLocaleString('ar-EG')} جنيه`;
+
+  let trophy, title, gradeCls, gradeText;
+  if (pct >= 90) { trophy='🏆'; title='أداء أسطوري!'; gradeCls='grade-excellent'; gradeText='ممتاز مع مرتبة الشرف'; }
+  else if (pct >= 75) { trophy='🥇'; title='أداء رائع!'; gradeCls='grade-excellent'; gradeText='ممتاز'; }
+  else if (pct >= 60) { trophy='🥈'; title='جيد جداً!'; gradeCls='grade-good'; gradeText='جيد جداً'; }
+  else if (pct >= 50) { trophy='🥉'; title='لقد اجتزت!'; gradeCls='grade-pass'; gradeText='مقبول'; }
+  else { trophy='📚'; title='استمر في المذاكرة!'; gradeCls='grade-fail'; gradeText='راجع المادة من جديد'; }
+
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('result-title').textContent = title;
+  const gb = document.getElementById('result-grade');
+  gb.className = `grade-badge ${gradeCls}`;
+  gb.textContent = `${gradeText} — ${pct}%`;
+
+  if (pct >= 60) launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#FFD700','#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-20px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.width = (Math.random() * 10 + 6) + 'px';
+      el.style.height = (Math.random() * 10 + 6) + 'px';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      el.style.animationDelay = Math.random() * 2 + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+function restartGame() {
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('welcome-screen').classList.remove('hidden');
+  document.getElementById('start-btn').disabled = document.getElementById('player-name').value.trim().length < 2;
+  document.getElementById('loading-section').style.display = 'none';
+  document.getElementById('loading-bar').style.width = '0%';
+  allQuestions = [];
+}
+
+function shareResult() {
+  const pct = Math.round((correctCount / 100) * 100);
+  const text = `🏆 نتيجتي في مسابقة التربية الإسلامية\n👤 ${playerName}\n✅ ${correctCount} / 100 (${pct}%)\n💰 ${currentPrize.toLocaleString('ar-EG')} جنيه\n🎯 التربية الإسلامية — الصف الثالث الثانوي`;
+  navigator.clipboard.writeText(text).then(() => alert('✅ تم نسخ النتيجة!')).catch(() => alert(text));
+}
+</script>
+</body>
+</html>
